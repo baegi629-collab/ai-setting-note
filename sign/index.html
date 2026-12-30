@@ -1,0 +1,62 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>내 이름을 싸인으로</title>
+<meta name="description" content="한글 이름을 넣으면 싸인 여섯 개가 나와요. 마음에 드는 것을 골라 저장하세요."><meta property="og:title" content="내 이름을 싸인으로"><meta property="og:description" content="한글 이름을 넣으면 싸인 여섯 개가 나와요.">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}body{font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#fff;color:#111;max-width:480px;margin:auto;word-break:keep-all}[hidden]{display:none!important}
+main{height:100vh;height:100svh;min-height:480px;padding:10px 10px 12px;display:flex;flex-direction:column}main.처음{justify-content:center;padding:0 24px 14vh}
+h1{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.25;margin-bottom:22px}main:not(.처음) h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.row{display:flex;gap:8px}.처음 .row{flex-direction:column;gap:10px}
+input{flex:1;min-width:0;height:50px;border:2px solid #111;border-radius:6px;font-family:inherit;font-size:20px;font-weight:800;padding:0 14px;outline:0;background:#fff;color:#111}.처음 input{flex:none;height:64px;font-size:26px}input::placeholder{color:#767680;font-weight:600}input:focus{border-color:#7068e0}
+button,a.b{font-family:inherit;font-size:17px;font-weight:800;border:0;border-radius:6px;height:50px;padding:0 18px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}.처음 .p{height:64px;font-size:21px}
+.p{background:#7068e0;color:#fff}.g{background:#ece8fc;color:#4a41c4}button:disabled{opacity:.45}
+#말{font-size:15px;font-weight:700;color:#3b3b46;height:22px;margin:8px 2px 4px;line-height:22px;white-space:nowrap}.처음 #말{margin-top:14px;white-space:normal}
+#칸{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:1px;background:#e2e2e6;border-block:1px solid #e2e2e6}#칸>*{height:auto;min-width:0;min-height:0;background:#fff;border-radius:0;padding:5px 6px}#칸 button.on{box-shadow:inset 0 0 0 3px #7068e0}#칸 svg{width:100%;height:100%;display:block}path{fill:#111}
+#끝줄{display:flex;gap:8px;margin-top:10px}#다시{flex:1}#끝줄 #영문{flex:1.7;padding:0 8px}
+#큰{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;z-index:9;padding:10px 16px 16px;max-width:480px;margin:auto}
+#그림칸{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}#그림{display:block;max-width:100%;max-height:calc(100% - 40px);border-radius:4px;-webkit-touch-callout:default}#그림.투명{background:#ece8fc}#꾹{font-size:17px;font-weight:800;line-height:24px;min-height:24px;text-align:center}
+#바탕{display:flex;gap:8px;margin-bottom:10px}#바탕 button{flex:1;background:#fff;color:#55555f;box-shadow:inset 0 0 0 1px #c9c9d2;font-size:16px}#바탕 button[aria-pressed=true]{color:#111;box-shadow:inset 0 0 0 2px #7068e0}
+#저장{height:58px;font-size:20px}#닫기{background:#fff;color:#3b3b46;margin-top:4px}
+#밑{padding:18px 16px 30px}#영문{border:2px solid #111;background:#fff;color:#111}#안내{margin-top:8px;font-size:14px;line-height:1.5;color:#55555f}#안{margin-top:20px;font-size:14px;color:#55555f}footer{margin-top:6px;font-size:12px;line-height:1.6;color:#6d6d78}summary{cursor:pointer;padding:8px 0;font-size:14px}footer a{color:inherit}
+</style></head><body>
+<main id="판" class="처음"><h1>내 이름을 싸인으로</h1>
+<div class="row"><input id="이름" maxlength="20" placeholder="한글 이름" aria-label="한글 이름" autocomplete="off"><button class="p" id="만들기" disabled>싸인 만들기</button></div>
+<p id="말" role="status">준비 중 0%</p><div id="칸" hidden></div>
+<div id="끝줄" hidden><button class="g" id="다시" disabled>다시</button></div></main>
+<div id="밑"><a class="b" id="영문" target="_blank" rel="noopener noreferrer" href="https://trylonghand.com/#/write?text=%E2%80%8B&model=calligrapher&style=6&legibility=low&stroke=ribbon&ink=%23111111">영문 싸인도 만들기</a><p id="안내">영문 싸인은 Longhand라는 다른 사이트에서 만들어요. 열리면 영문 이름을 쓰고 write를 누르세요</p>
+<p id="안">이름과 싸인은 이 기기 안에서만 처리됩니다.</p>
+<footer><details><summary>출처</summary>AI가 만든 한글 획을 이 화면의 코드가 싸인 모양으로 바꿉니다. 획을 쓰는 모델: <a href="https://github.com/Hilokal/korean-handwriting" rel="noopener noreferrer">hangul.ink</a>. 코드 MIT, Copyright (c) 2026 Jonathan Baudanza. 모델과 자료 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" rel="noopener noreferrer">CC BY-SA 4.0</a>.<br>Korean handwriting stroke dataset by Jonathan Baudanza, handwriting by Jo YW, CC BY-SA 4.0. Transcripts partly from Korean Wikipedia. 획은 흘려 쓴 모양으로 바꿨습니다.<br>onnxruntime-web MIT, Copyright (c) Microsoft Corporation.<br>영문 싸인은 다른 곳에서 만든 도구(trylonghand.com)로 이동합니다.</details></footer></div>
+<div id="큰" role="dialog" aria-modal="true" aria-label="고른 싸인" hidden><div id="그림칸"><img id="그림" alt=""><p id="꾹" role="status"></p></div>
+<div id="바탕"><button id="흰" aria-pressed="true">흰 배경</button><button id="투명" aria-pressed="false">투명 배경</button></div><button class="p" id="저장">저장</button><button id="닫기">다른 싸인 보기</button></div>
+<script src="flow.js"></script>
+<script type="module" onerror="const b=document.getElementById('만들기');b.textContent='다시 불러오기';b.disabled=false;b.onclick=()=>location.reload();document.getElementById('말').textContent='불러오지 못했어요. 인터넷 연결을 확인해 주세요'">
+import { 준비, 획쓰기 } from './engine.js';
+const $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg';
+let 결과 = [], 골라 = -1, 회 = 0, 만든이름 = '', 바쁨 = false, 켜짐 = false, 받은 = 0, 기다림 = false, 막힘 = false, 멈춤 = false, 시계; const 이름 = () => $('이름').value.replace(/\s+/g, ''), 한글 = () => /^[가-힣]{2,4}$/.test(이름());
+const 단추 = () => { $('만들기').textContent = 막힘 ? '다시 불러오기' : '싸인 만들기'; $('만들기').disabled = !막힘 && (바쁨 || 기다림 || !한글()); $('다시').disabled = 바쁨 || !켜짐 || !만든이름 || !한글(); };
+// 넣은 글자를 보고 안내한다. 글자를 짜 맞추는 중(ㄱ, 가ㄴ)에는 나무라지 않는다. 덜 받았으면 얼마나 받았는지 보인다
+const 살핌 = () => { const v = 이름(), 몇 = Math.floor(받은 * 100); 단추(); if (바쁨) return; $('말').textContent = v && !/^[가-힣ㄱ-ㅎㅏ-ㅣ]+$/.test(v) ? '한글 이름만 쓸 수 있어요. 영문은 맨 아래에 있어요' : v.length > 4 ? '한글 이름은 네 글자까지 쓸 수 있어요' : v.length === 1 && 멈춤 ? '두 글자부터 쓸 수 있어요' : 막힘 ? '불러오지 못했어요. 인터넷 연결을 확인해 주세요' : !켜짐 ? (기다림 ? `준비 중 ${몇}%. 다 되면 바로 써 드려요` : `준비 중 ${몇}%`) : 결과.length && v === 만든이름 ? '마음에 드는 싸인을 고르세요' : ''; };
+const 넣음 = () => { 멈춤 = false; clearTimeout(시계); 시계 = setTimeout(() => { 멈춤 = true; 살핌(); }, 700); 살핌(); };
+// 고른 싸인을 PNG 로 만들어 크게 보인다. 흰 배경과 투명 배경을 미리 둘 다 만들어 두어야 누르는 순간 공유 창이 열린다
+let 장 = {}, 바탕 = '흰', 번 = 0; const 꾹 = '꾹 눌러 사진에 저장';
+const 굽기 = (r, 흰) => { const [a, t, c, d] = r.상자, m = .1, k = 1600 / (c - a + 2 * m), cv = document.createElement('canvas'); cv.width = 1600; cv.height = Math.ceil((d - t + 2 * m) * k); const x = cv.getContext('2d'); if (흰) { x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); } x.scale(k, k); x.translate(m - a, m - t); x.fillStyle = '#111'; x.fill(new Path2D(흘림.길(r, 1))); return new Promise(ok => cv.toBlob(b => ok({ 주소: cv.toDataURL('image/png'), 파일: new File([b], `${만든이름}-싸인${흰 ? '' : '-투명'}.png`, { type: 'image/png' }) }), 'image/png')); };
+const 깔기 = b => { 바탕 = b; $('그림').src = 장[b].주소; $('그림').className = b; for (const i of ['흰', '투명']) $(i).setAttribute('aria-pressed', i === b); $('꾹').textContent = 꾹; };
+// 고르는 순간은 영상과 같다. 테두리가 켜지고, 나머지가 옅어지는 동안 고른 싸인만 제자리에서 떠올라 커진다. 움직이는 동안은 바탕 없는 그림이라 옆 싸인을 가리지 않는다
+async function 크게(i) { const 내 = ++번, r = 결과[i], 글 = $('칸').children[i].firstChild, 누른 = performance.now(), [흰, 투명] = await Promise.all([굽기(r, true), 굽기(r, false)]); if (내 !== 번 || 바쁨) return; 장 = { 흰, 투명 }; $('그림').alt = `${만든이름} 싸인`; 깔기('흰'); $('그림').src = 투명.주소; $('그림').className = ''; await $('그림').decode().catch(() => {}); if (내 !== 번 || 바쁨) return;
+  $('큰').hidden = false; history.pushState({ 큰: 1 }, ''); const q = 글.getBoundingClientRect(), g = $('그림').getBoundingClientRect(), [a, t, c, d] = r.상자, 배 = Math.min(q.width / (c - a + .06), q.height / (d - t + .06)) / (g.width / (c - a + .2)), 느긋 = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1, 뒤 = Math.max(0, 200 - performance.now() + 누른) * 느긋, 움 = (x, 틀, 길이, 늦) => x.animate(틀, { duration: 길이 * 느긋, delay: 뒤 + 늦 * 느긋, fill: 'backwards', easing: 'cubic-bezier(.45,.05,.2,1)' });
+  글.style.visibility = 'hidden'; 움($('큰'), [{ backgroundColor: 'rgba(255,255,255,0)' }, { backgroundColor: '#fff' }], 450, 0); for (const x of ['꾹', '바탕', '저장', '닫기']) 움($(x), [{ opacity: 0 }, { opacity: 1 }], 250, 550);
+  await 움($('그림'), [{ transform: `translate(${(q.left + q.right - g.left - g.right) / 2}px,${(q.top + q.bottom - g.top - g.bottom) / 2}px) scale(${배})` }, { transform: 'none' }], 750, 0).finished.catch(() => {}); if (내 !== 번 || $('큰').hidden) return; if (!$('그림').className) 깔기('흰'); $('저장').focus({ preventScroll: true }); }
+const 닫기 = () => { 번++; $('큰').hidden = true; for (const x of $('칸').children) if (x.firstChild) x.firstChild.style.visibility = ''; $('칸').children[골라]?.focus?.({ preventScroll: true }); };
+const 쉼 = () => new Promise(r => setTimeout(r, 0));
+// 같은 이름은 늘 같은 여섯 개로 시작하고, 다시 누르면 새로 뽑는다. 한 묶음을 다 뽑아 좋은 것부터 고른 뒤 여섯 칸을 이어서 쓴다
+async function 만들기() { if (바쁨) return; if (막힘) { 기다림 = 한글(); 켜기(); return 살핌(); } if (!한글()) { 멈춤 = true; return 살핌(); } if (!켜짐) { 기다림 = true; return 살핌(); } const name = $('이름').value = 이름(); if (name !== 만든이름) 회 = 0; 만든이름 = name; 바쁨 = true; 골라 = -1; 결과 = []; $('판').className = ''; $('칸').hidden = $('끝줄').hidden = false; $('끝줄').append($('영문')); $('칸').innerHTML = '<div></div>'.repeat(6); $('말').textContent = '싸인을 쓰는 중'; $('이름').blur(); scrollTo(0, 0); 단추();
+  const 처음 = 흘림.첫씨 + 회++ * 흘림.최대, 고름 = 흘림.판(name, 처음 * 7); try { for (let n = 0; n < 흘림.최대 && 고름.결과.length < 6; n += 흘림.한묶음) { const 묶음 = []; for (let k = 0; k < 흘림.한묶음; k++) { 묶음.push(흘림.둥글게(await 획쓰기(name, 처음 + n + k))); if (k % 4 === 3) await 쉼(); } 고름.넣기(묶음); } } catch (e) { console.error(e); }
+  결과 = 고름.결과; 결과.forEach((r, i) => { const b = document.createElement('button'), g = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'), [a, t, c, d] = r.상자, m = .03; g.setAttribute('viewBox', [a - m, t - m, c - a + 2 * m, d - t + 2 * m].join(' ')); g.append(p); b.append(g); b.setAttribute('aria-label', `${name} 싸인 ${i + 1}번, ${r.꼴}`); b.onclick = () => { if (바쁨) return; 골라 = i; [...$('칸').children].forEach((x, k) => x.classList.toggle('on', k === i)); 크게(i); }; r.p = p; $('칸').children[i].replaceWith(b); });
+  const D = 1000, 띄움 = 100; await new Promise(끝 => { let t0; const 그림 = t => { t0 ??= t; let 남 = false; 결과.forEach((r, i) => { if (r.다씀) return; const k = Math.min(1, Math.max(0, (t - t0 - i * 띄움) / D)); if (k) r.p.setAttribute('d', 흘림.길(r, k, .003)); if (k < 1) 남 = true; else r.다씀 = true; }); 남 ? requestAnimationFrame(그림) : 끝(); }; requestAnimationFrame(그림); });
+  바쁨 = false; $('말').textContent = !결과.length ? '싸인이 잘 안 나왔어요. 다시 눌러 주세요' : 결과.length < 6 ? `이번에는 ${결과.length}개가 나왔어요. 마음에 드는 싸인을 고르세요` : '마음에 드는 싸인을 고르세요'; 단추(); }
+// 파일을 공유할 수 있는 기기는 공유 창(사진에 저장이 들어 있다), 아니면 내려받기
+const 내려받기 = f => { const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 3000); $('꾹').textContent = `저장한 그림이 안 보이면 ${꾹}`; };
+async function 저장() { const f = 장[바탕].파일; if (!navigator.canShare?.({ files: [f] })) return 내려받기(f); try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') 내려받기(f); } }
+$('이름').oninput = 넣음; $('이름').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) 만들기(); }; $('만들기').onclick = 만들기; $('다시').onclick = 만들기; $('저장').onclick = 저장; $('흰').onclick = () => 깔기('흰'); $('투명').onclick = () => 깔기('투명'); const 돌아가기 = () => history.state?.큰 ? history.back() : 닫기(); $('닫기').onclick = 돌아가기; addEventListener('popstate', () => { if (!$('큰').hidden) 닫기(); }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('큰').hidden) 돌아가기(); }); window.화면 = { get 결과() { return 결과; }, get 켜짐() { return 켜짐; }, get 바쁨() { return 바쁨; } };
+// 화면이 열리면 바로 뒤에서 받기 시작한다. 받는 중에 단추를 누르면 다 받는 대로 이어서 만든다
+function 켜기() { 막힘 = false; 준비(p => { 받은 = p; if (!켜짐) 살핌(); }).then(() => { 켜짐 = true; const 이어 = 기다림; 기다림 = false; 살핌(); if (이어) 만들기(); }, e => { 막힘 = true; 기다림 = false; 살핌(); console.error(e); }); }
+켜기();
+</script></body></html>
