@@ -29,7 +29,13 @@ canvas{width:100%;height:100%}
 #plate:before,#plate:after{content:"";position:absolute;left:.65em;top:40%;width:.36em;height:.36em;border-radius:50%;background:#50361b;box-shadow:0 1px #fff0b5}
 #plate:after{left:auto;right:.65em}
 #rotate{display:none}
+#hint{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:max-content;max-width:86vw;padding:.7em 1.4em;text-align:center;font-size:2.6vmin;font-size:max(15px,2.6vmin);line-height:1.5;background:rgba(26,21,16,.86);border:1px solid #98764a;border-radius:.6em;transition:opacity 2s;cursor:pointer}
+#hint[hidden]{display:none}
+#hint.off{opacity:0}
+#hint b{display:block;font-size:1.2em;color:#ffe2a3}
 @media(orientation:portrait) and (max-width:600px){
+#hint,#hint.off{top:calc(50% + 30vw + 36px);bottom:auto;opacity:1}
+#hint span{display:none}
 #gallery{top:50%;height:56.25vw;margin-top:-32vw;bottom:auto;--rim:2.85vw}
 #rotate{display:block;position:absolute;top:calc(50% + 30vw);width:100%;text-align:center;font-size:14px;color:#cabda8}
 #plate{font-size:.68vw}}
@@ -41,12 +47,14 @@ small{display:block;color:#c9bda9;margin:10px 0 1px;font-size:12px}
 @media(max-width:650px),(max-height:460px){#panel{font-size:14px;padding:8px}button{padding:8px 9px}}
 </style>
 <body>
-<main id="gallery">
+<!-- 빈 onclick: 아이폰 사파리가 그림 누르기를 무시하지 않게 한다 -->
+<main id="gallery" onclick="">
 <div id="window"><div id="drift"></div><div id="dim"></div><canvas></canvas><div id="shade"></div></div>
 <div id="rim"></div><div class="rail" id="top"></div><div class="rail" id="bottom"></div><div class="rail" id="left"></div><div class="rail" id="right"></div>
 <div id="plate"></div>
 </main>
 <div id="rotate">가로로 돌려 보세요</div>
+<div id="hint" onclick="" hidden><b>우리 동네 날씨로 바꿔 보세요</b>화면을 누르고 「도시 고르기」<span> · TV는 리모컨 확인 버튼</span></div>
 <nav id="panel" hidden><div id="menu"></div><small>그림은 AI가 그렸어요 · 날씨 Open-Meteo.com</small></nav>
 <script>
 'use strict';
@@ -175,9 +183,13 @@ function drawEffect(k,seconds){
  },40);
 }
 var panel=el('panel'),menu=el('menu'),hideTimer,mode;
+// 이 기기에서 도시를 아직 안 골랐을 때만 고르는 법을 보여 준다. 가로 화면에서는 30초 뒤 사라져 그림을 가리지 않는다.
+var picked=!!(choice(cities,query.get('c'))||choice(names,query.get('w'))||choice(cities,read('city')));
+function hint(){el('hint').hidden=picked||!panel.hidden}
+setTimeout(function(){el('hint').className='off'},30000);
 function closePanel(){
  if(panel.contains(document.activeElement))document.activeElement.blur();
- panel.hidden=true;document.body.style.cursor='none';clearTimeout(hideTimer);
+ panel.hidden=true;document.body.style.cursor='none';clearTimeout(hideTimer);hint();
 }
 function resetTimer(){clearTimeout(hideTimer);hideTimer=setTimeout(closePanel,6000)}
 function focusAt(n){menu.children[n].focus()}
@@ -186,7 +198,7 @@ function show(title,items,n){
  items.forEach(function(item){
   var b=document.createElement('button');b.textContent=item[0];b.onclick=item[1];menu.appendChild(b);
  });
- focusAt(n||0);resetTimer();
+ focusAt(n||0);resetTimer();hint();
 }
 function full(){
  var root=document.documentElement,fn=root.requestFullscreen||root.webkitRequestFullscreen;
@@ -210,7 +222,7 @@ function home(){
 function cityList(){
  var keys=Object.keys(cities);
  var items=keys.map(function(key){return [cities[key][0],function(){
-  city=key;save('city',key);data=read(city);selectPreview('');refresh();
+  city=key;picked=true;save('city',key);data=read(city);selectPreview('');refresh();
  }]});
  items.push(['뒤로',home]);show('cities',items,keys.indexOf(city));
 }
@@ -266,7 +278,7 @@ setInterval(function(){
 },600000);
 window.addEventListener('resize',size);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){wake();render()}});
-render();refresh();wake();
+render();refresh();wake();hint();
 setInterval(render,1000);setInterval(refresh,900000);
 </script>
 </body>
