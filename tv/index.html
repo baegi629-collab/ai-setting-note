@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>창가의 유화</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e0c09;color:#f6e9ce;font-family:"Malgun Gothic",sans-serif;overflow:hidden;user-select:none;cursor:none}
+#gallery{position:absolute;left:-2px;top:-2px;right:-2px;bottom:-2px;overflow:hidden;background:#362014;--rim:5vmin}
+#window,#rim,#drift,.paint,canvas,#shade,#dim,.rail{position:absolute;top:0;left:0;right:0;bottom:0}
+#window{margin:var(--rim);overflow:hidden;background:#18212b}
+#drift{margin:-2%;animation:drift 480s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-1%,-.75%)}to{transform:translate(1%,.75%)}}
+.paint{background:center center/cover no-repeat;transition:opacity 4s ease;opacity:0}
+.lights:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:inherit;filter:brightness(.8) contrast(4) blur(2px);mix-blend-mode:screen;animation:glow 6s ease-in-out alternate infinite}
+@keyframes glow{from{opacity:.015}to{opacity:.17}}
+#dim{background:#081127;opacity:0;transition:opacity 4s}
+canvas{width:100%;height:100%}
+#shade{box-shadow:inset 0 .35vmin 1.3vmin rgba(16,9,0,.4),inset 0 0 3vmin rgba(35,15,3,.1)}
+#rim{border:var(--rim) solid transparent}
+.rail{background:repeating-linear-gradient(var(--dir),transparent 0,rgba(255,225,145,.08) 1px,transparent 2px,rgba(18,8,1,.13) 4px),linear-gradient(var(--dir),#1a0c06,#704125 8%,#b7864d 10%,#55371f 14%,#1f1009 18%,#482715 23%,#74432a 51%,#3e2111 60%,#241207 65%,#ac783a 68%,#e9c27e 71%,#8c602f 77%,#372211 82%,#1a0c04 86%,#c69852 90%,#ffdf96 93%,#8a602f 96%,#261607);background-size:100% 100%}
+#top,#bottom{height:var(--rim);--dir:to bottom;clip-path:polygon(0 0,100% 0,calc(100% - var(--rim)) 100%,var(--rim) 100%)}
+#left,#right{width:var(--rim);--dir:to right;clip-path:polygon(0 0,100% var(--rim),100% calc(100% - var(--rim)),0 100%)}
+#bottom{top:auto;transform:scaleY(-1);filter:brightness(1.15)}
+#right{left:auto;transform:scaleX(-1)}
+#rim.real{border-image:url(img/frame.png) 54 stretch}
+.real~.rail{display:none}
+#plate{position:absolute;left:50%;bottom:calc(var(--rim) * .5);transform:translate(-50%,50%);white-space:nowrap;padding:0 2.2em;min-width:12em;text-align:center;font:bold 1.08vmin/1.9 Batang,serif;letter-spacing:.08em;color:#39230e;background:linear-gradient(110deg,#84602d,#d6b477 16%,#edcf90 30%,#b48b49 66%,#d6b476 87%,#926834);border:1px solid #593a19;box-shadow:inset 0 1px #ffe5a6,0 1px 3px #120700;text-shadow:0 1px rgba(255,242,201,.45)}
+#plate:before,#plate:after{content:"";position:absolute;left:.65em;top:40%;width:.36em;height:.36em;border-radius:50%;background:#50361b;box-shadow:0 1px #fff0b5}
+#plate:after{left:auto;right:.65em}
+#rotate{display:none}
+@media(orientation:portrait) and (max-width:600px){
+#gallery{top:50%;height:56.25vw;margin-top:-32vw;bottom:auto;--rim:2.85vw}
+#rotate{display:block;position:absolute;top:calc(50% + 30vw);width:100%;text-align:center;font-size:14px;color:#cabda8}
+#plate{font-size:.68vw}}
+#panel{position:fixed;bottom:8vh;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;max-height:86vh;overflow:auto;background:rgba(26,21,16,.97);padding:14px;border:1px solid #98764a;border-radius:8px;box-shadow:0 8px 40px #000;cursor:auto;text-align:center}
+#menu{display:flex;flex-wrap:wrap;justify-content:center}
+button{background:#40352b;color:inherit;border:1px solid #766049;border-radius:4px;font:inherit;padding:10px 15px;margin:4px;cursor:pointer}
+button:focus{outline:2px solid #ffe2a3;outline-offset:1px;background:#ecd09a;color:#211609}
+small{display:block;color:#c9bda9;margin:10px 0 1px;font-size:12px}
+@media(max-width:650px),(max-height:460px){#panel{font-size:14px;padding:8px}button{padding:8px 9px}}
+</style>
+<body>
+<main id="gallery">
+<div id="window"><div id="drift"></div><div id="dim"></div><canvas></canvas><div id="shade"></div></div>
+<div id="rim"></div><div class="rail" id="top"></div><div class="rail" id="bottom"></div><div class="rail" id="left"></div><div class="rail" id="right"></div>
+<div id="plate"></div>
+</main>
+<div id="rotate">가로로 돌려 보세요</div>
+<nav id="panel" hidden><div id="menu"></div><small>그림은 AI가 그렸어요 · 날씨 Open-Meteo.com</small></nav>
+<script>
+'use strict';
+function el(id){return document.getElementById(id)}
+var cities={
+seoul:['서울',37.57,126.98],busan:['부산',35.18,129.08],daegu:['대구',35.87,128.6],
+incheon:['인천',37.46,126.71],gwangju:['광주',35.16,126.85],daejeon:['대전',36.35,127.38],
+ulsan:['울산',35.54,129.31],sejong:['세종',36.48,127.29],suwon:['수원',37.26,127.03],
+chuncheon:['춘천',37.88,127.73],gangneung:['강릉',37.75,128.88],cheongju:['청주',36.64,127.49],
+jeonju:['전주',35.82,127.15],mokpo:['목포',34.81,126.39],pohang:['포항',36.02,129.34],
+changwon:['창원',35.23,128.68],jeju:['제주',33.5,126.53]};
+var names={day:'낮',dusk:'노을',night:'밤',cloudy:'흐림','snow-day':'눈','snow-night':'눈',rain:'비'};
+function choice(dict,key){return Object.prototype.hasOwnProperty.call(dict,key)?key:''}
+function read(k){try{return JSON.parse(localStorage.getItem('oil:'+k))}catch(e){return null}}
+function save(k,v){try{localStorage.setItem('oil:'+k,JSON.stringify(v))}catch(e){}}
+function classify(code,cover,day,twilight){
+ if([71,73,75,77,85,86].indexOf(code)>=0)return day?'snow-day':'snow-night';
+ if((code>=51&&code<=67)||(code>=80&&code<=82)||(code>=95&&code<=99))return 'rain';
+ if((code===2&&cover>70)||code===3||code===45||code===48)return day?'cloudy':'night';
+ return twilight?'dusk':day?'day':'night';
+}
+function minutes(s){return Number(s.slice(11,13))*60+Number(s.slice(14,16))}
+function scene(data,now){
+ if(!data)return {key:now.getHours()>=6&&now.getHours()<18?'day':'night'};
+ var c=data.current,r=minutes(data.daily.sunrise[0]),s=minutes(data.daily.sunset[0]);
+ var t=minutes(new Date(now.getTime()+32400000).toISOString());
+ var day=t>=r&&t<s;
+ var key=classify(c.weather_code,c.cloud_cover,day,Math.abs(t-r)<=25||(t>=s-40&&t<=s+25));
+ return {key:key,dark:key==='rain'&&!day,temp:Math.round(c.temperature_2m)};
+}
+var query=new URLSearchParams(location.search),city=choice(cities,query.get('c'))||choice(cities,read('city'))||'seoul';
+var preview=choice(names,query.get('w')),expires=Date.now()+120000,data=read(city),active='',loading='',requestId=0;
+var frame=new Image();
+frame.onload=function(){el('rim').className='real'};
+frame.src='img/frame.png';
+function refresh(){
+ var a=cities[city],id=++requestId,x=new XMLHttpRequest();
+ x.open('GET','https://api.open-meteo.com/v1/forecast?latitude='+a[1]+'&longitude='+a[2]+'&current=weather_code,is_day,cloud_cover,precipitation,temperature_2m&daily=sunrise,sunset&timezone=Asia%2FSeoul&forecast_days=1');
+ x.timeout=12000;
+ x.onload=function(){
+  if(id!==requestId||x.status!==200)return;
+  try{
+   var d=JSON.parse(x.responseText),c=d.current;
+   if(!Number.isFinite(c.weather_code)||!Number.isFinite(c.temperature_2m)||!Number.isFinite(c.cloud_cover)||!isFinite(minutes(d.daily.sunrise[0])+minutes(d.daily.sunset[0])))return;
+   d.at=Date.now();data=d;save(city,d);render();
+  }catch(e){}
+ };
+ x.send();
+}
+function render(){
+ if(preview&&Date.now()>=expires){preview='';if(!panel.hidden&&mode==='home')home()}
+ // 받은 지 3시간 넘은 날씨는 지금 날씨로 보여 주지 않는다. 시계만 보고 낮과 밤을 고른다.
+ if(data&&!(Math.abs(Date.now()-data.at)<10800000))data=null;
+ var state=preview?{key:preview}:scene(data,new Date()),k=state.key,temp=state.temp;
+ el('plate').textContent=preview?'미리 보기 · '+names[k]:cities[city][0]+(data?' · '+names[k]+' · '+(temp<0?'영하 ':'')+Math.abs(temp)+'도':'');
+ el('dim').style.opacity=state.dark?'.32':'0';
+ if(active===k){loading='';return}
+ if(loading===k)return;
+ // 새 그림을 다 받은 뒤에만 바꾼다. 인터넷이 끊기면 지금 그림을 그대로 둔다.
+ var img=new Image();loading=k;
+ img.onload=function(){if(loading===k){loading='';paint(k)}};
+ img.onerror=function(){setTimeout(function(){if(loading===k)loading=''},5000)};
+ img.src='img/'+k+'.jpg';
+}
+function paint(k){
+ var box=el('drift'),layer=document.createElement('div');
+ layer.className='paint';layer.style.backgroundImage='url(img/'+k+'.jpg)';
+ box.appendChild(layer);
+ if(active){layer.offsetWidth;setTimeout(function(){while(layer.parentNode&&layer.previousSibling)box.removeChild(layer.previousSibling)},4100)}
+ else layer.style.transition='none';
+ layer.style.opacity='1';startEffect(k);active=k;
+}
+
+var canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),timer,switchTimer,effect='';
+function size(){
+ canvas.width=Math.min(1600,canvas.clientWidth);
+ canvas.height=Math.round(canvas.width*canvas.clientHeight/Math.max(1,canvas.clientWidth));
+}
+function startEffect(k){
+ if(k==='night')el('drift').lastChild.className+=' lights';
+ var next=k.indexOf('snow')===0?'snow':k==='rain'?'rain':'';
+ clearTimeout(switchTimer);
+ if(effect&&effect!==next){
+  canvas.style.transition='opacity 2s ease';
+  canvas.style.opacity='0';
+  switchTimer=setTimeout(function(){drawEffect(next,2)},2000);
+ }else if(effect===next)canvas.style.opacity='1';
+ else drawEffect(next,active?4:0);
+}
+function drawEffect(k,seconds){
+ clearInterval(timer);size();
+ effect=k;
+ if(!k)return;
+ canvas.style.transition='none';canvas.style.opacity='0';canvas.offsetWidth;
+ canvas.style.transition='opacity '+seconds+'s ease';canvas.style.opacity='1';
+ var snow=k==='snow';
+ var dots=[],random=Math.random,last=performance.now();
+ for(var i=0;i<(snow?156:116);i++){
+  var depth=i%3;
+  dots.push({x:random(),y:random(),r:(snow?[.0024,.0045,.0082]:[.0016,.0028,.0046])[depth]*(.7+random()*.55),
+   speed:(.74+random()*.5)*(snow?[.021,.039,.063][depth]:.54+depth*.19),phase:random()*6.28,
+   alpha:(.42+.14*depth+random()*.25),ratio:.65+random()*.5});
+ }
+ timer=setInterval(function(){
+  var now=performance.now(),dt=Math.min(.1,(now-last)/1000),w=canvas.width,h=canvas.height;
+  last=now;ctx.clearRect(0,0,w,h);
+  ctx.lineCap='round';ctx.strokeStyle='#dde4e7';
+  dots.forEach(function(p){
+   p.y+=dt*p.speed;
+   p.x+=dt*(snow ? .007+.013*Math.sin(now*.0007+p.phase):-.073);
+   if(p.y>1.05){p.y=-.05;p.x=random()}
+   if(p.x<-.02)p.x+=1.04;
+   if(p.x>1.02)p.x-=1.04;
+   var x=p.x*w,y=p.y*h,r=p.r*h;
+   ctx.beginPath();
+   if(snow){
+    ctx.globalAlpha=p.alpha;
+    var g=ctx.createRadialGradient(x,y,0,x,y,r*1.22);
+    g.addColorStop(0,'#fffef4');g.addColorStop(.54,'rgba(252,252,249,.84)');g.addColorStop(1,'rgba(238,245,250,0)');
+    ctx.fillStyle=g;ctx.ellipse(x,y,r*1.2,r*p.ratio,p.phase,0,Math.PI*2);ctx.fill();
+   }else{
+    ctx.globalAlpha=p.alpha*.6;ctx.lineWidth=Math.max(.8,r*.42);
+    ctx.moveTo(x,y);ctx.lineTo(x-r*2.1,y+r*13);ctx.stroke();
+   }
+  });
+ },40);
+}
+var panel=el('panel'),menu=el('menu'),hideTimer,mode;
+function closePanel(){
+ if(panel.contains(document.activeElement))document.activeElement.blur();
+ panel.hidden=true;document.body.style.cursor='none';clearTimeout(hideTimer);
+}
+function resetTimer(){clearTimeout(hideTimer);hideTimer=setTimeout(closePanel,6000)}
+function focusAt(n){menu.children[n].focus()}
+function show(title,items,n){
+ mode=title;menu.textContent='';panel.hidden=false;document.body.style.cursor='auto';
+ items.forEach(function(item){
+  var b=document.createElement('button');b.textContent=item[0];b.onclick=item[1];menu.appendChild(b);
+ });
+ focusAt(n||0);resetTimer();
+}
+function full(){
+ var root=document.documentElement,fn=root.requestFullscreen||root.webkitRequestFullscreen;
+ try{
+  var result=document.fullscreenElement||document.webkitFullscreenElement?
+   (document.exitFullscreen||document.webkitExitFullscreen).call(document):fn.call(root);
+  if(result&&result.catch)result.catch(function(){});
+ }catch(e){}
+ closePanel();
+}
+function selectPreview(key){
+ preview=key;expires=Date.now()+120000;closePanel();render();
+}
+function home(){
+ var items=[['도시 고르기 · '+cities[city][0],cityList],[document.fullscreenElement||document.webkitFullscreenElement?'전체 화면 종료':'전체 화면',full],['다른 날씨 미리 보기',weatherList]];
+ var root=document.documentElement;
+ if(!root.requestFullscreen&&!root.webkitRequestFullscreen)items.splice(1,1);
+ if(preview)items.push(['지금 날씨로',function(){selectPreview('')}]);
+ show('home',items);
+}
+function cityList(){
+ var keys=Object.keys(cities);
+ var items=keys.map(function(key){return [cities[key][0],function(){
+  city=key;save('city',key);data=read(city);selectPreview('');refresh();
+ }]});
+ items.push(['뒤로',home]);show('cities',items,keys.indexOf(city));
+}
+function weatherList(){
+ var items=Object.keys(names).map(function(key){
+  var label=key==='snow-night'?'눈 오는 밤':key==='snow-day'?'눈 오는 낮':names[key];
+  return [label,function(){selectPreview(key)}];
+ });
+ items.push(['지금 날씨로',function(){selectPreview('')}],['뒤로',home]);show('weather',items);
+}
+function move(key){
+ var buttons=menu.children,n=Array.prototype.indexOf.call(buttons,document.activeElement);
+ if(n<0)return focusAt(0);
+ var step=key===37||key===38?-1:1,next=(n+step+buttons.length)%buttons.length;
+ if(key===38||key===40){
+  var a=buttons[n],best=Infinity;
+  for(var i=0;i<buttons.length;i++){
+   var b=buttons[i],dy=(b.offsetTop-a.offsetTop)*step;
+   if(dy<=0)continue;
+   var distance=dy*10000+Math.abs(b.offsetLeft+b.offsetWidth/2-a.offsetLeft-a.offsetWidth/2);
+   if(distance<best){best=distance;next=i}
+  }
+ }
+ focusAt(next);
+}
+document.addEventListener('keydown',function(e){
+ var key=e.keyCode;
+ if(key===27||key===8||key===10009||key===461){
+  if(!panel.hidden){e.preventDefault();if(mode==='home')closePanel();else home()}return;
+ }
+ if(key!==13&&key!==32&&(key<37||key>40))return;
+ e.preventDefault();wake();
+ if(panel.hidden){if(!e.repeat)home();return}
+ resetTimer();
+ if(key===13||key===32){if(!e.repeat&&panel.contains(document.activeElement))document.activeElement.click()}
+ else move(key);
+});
+panel.addEventListener('click',function(e){e.stopPropagation();if(!panel.hidden)resetTimer()});
+panel.addEventListener('scroll',resetTimer);
+document.addEventListener('click',function(){wake();if(panel.hidden)home();else closePanel()});
+var lock=null,pending=false;
+function wake(){
+ if(!navigator.wakeLock||document.hidden||lock||pending)return;
+ pending=true;
+ navigator.wakeLock.request('screen').then(function(l){
+  pending=false;lock=l;l.addEventListener('release',function(){lock=null});
+ }).catch(function(){pending=false});
+}
+var shift=0;
+setInterval(function(){
+ var offsets=[[1,1],[0,2],[-1,1],[0,0]],p=offsets[shift++%4];
+ el('gallery').style.transform='translate('+p[0]+'px,'+p[1]+'px)';
+},600000);
+window.addEventListener('resize',size);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){wake();render()}});
+render();refresh();wake();
+setInterval(render,1000);setInterval(refresh,900000);
+</script>
+</body>
+</html>
